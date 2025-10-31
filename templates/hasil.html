@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Analisis - Alat Preprocessing Teks</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f8f9fa;
+            color: #202124;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            background: #fff;
+            border-bottom: 1px solid #e8eaed;
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,.3);
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 500;
+            color: #1a73e8;
+            text-decoration: none;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid #dadce0;
+            background: #fff;
+            color: #202124;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #f8f9fa;
+        }
+
+        .btn-primary {
+            background: #1a73e8;
+            color: #fff;
+            border-color: #1a73e8;
+        }
+
+        .btn-primary:hover {
+            background: #1557b0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .header-card {
+            background: #fff;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .header-card h1 {
+            font-size: 28px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 12px;
+        }
+
+        .metadata {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            color: #5f6368;
+            font-size: 14px;
+        }
+
+        .metadata-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 400;
+            color: #1a73e8;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #5f6368;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            background: #fff;
+            border: 1px solid #dadce0;
+            border-radius: 8px 8px 0 0;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            color: #5f6368;
+            font-size: 14px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            background: #f8f9fa;
+        }
+
+        .tab.active {
+            color: #1a73e8;
+            border-bottom-color: #1a73e8;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .content-card {
+            background: #fff;
+            border: 1px solid #dadce0;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e8eaed;
+        }
+
+        .visualization {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .visualization img {
+            max-width: 100%;
+            border-radius: 4px;
+            border: 1px solid #e8eaed;
+        }
+
+        .visualization h3 {
+            font-size: 16px;
+            font-weight: 500;
+            color: #5f6368;
+            margin-bottom: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e8eaed;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 500;
+            color: #202124;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e8f0fe;
+            color: #1a73e8;
+            border-radius: 16px;
+            font-size: 13px;
+            margin: 4px;
+        }
+
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .similar-words-section {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 4px;
+            margin: 16px 0;
+        }
+
+        .similar-words-section h4 {
+            font-size: 14px;
+            font-weight: 500;
+            color: #202124;
+            margin-bottom: 8px;
+        }
+
+        .article-card {
+            background: #f8f9fa;
+            border: 1px solid #e8eaed;
+            border-radius: 4px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .article-card h3 {
+            font-size: 16px;
+            font-weight: 500;
+            color: #1a73e8;
+            margin-bottom: 8px;
+        }
+
+        .article-card p {
+            font-size: 14px;
+            color: #5f6368;
+            line-height: 1.6;
+        }
+
+        details {
+            margin-top: 8px;
+        }
+
+        summary {
+            cursor: pointer;
+            color: #1a73e8;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        summary:hover {
+            text-decoration: underline;
+        }
+
+        .preprocessed-text {
+            background: #fff;
+            border: 1px solid #e8eaed;
+            border-radius: 4px;
+            padding: 12px;
+            margin-top: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #5f6368;
+            overflow-x: auto;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e8eaed;
+            border-radius: 50%;
+            border-top-color: #1a73e8;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                overflow-x: scroll;
+            }
+        }
+
+        @media print {
+            .navbar, .btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">Alat Analisis Teks</a>
+            <div class="nav-buttons">
+                <a href="/" class="btn">← Analisis Baru</a>
+                <button onclick="window.print()" class="btn">🖨 Cetak</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+        <p style="margin-top: 20px; color: #5f6368;">Memuat hasil...</p>
+    </div>
+
+    <div class="container" id="results" style="display: none;">
+        <div class="header-card">
+            <h1>Hasil Analisis</h1>
+            <div class="metadata" id="metadata"></div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="tabs" id="tabs">
+            <button class="tab active" onclick="showTab(0, 'visualizations')">Visualisasi</button>
+            <button class="tab" onclick="showTab(1, 'frequency')">Analisis Frekuensi</button>
+            <button class="tab" onclick="showTab(2, 'tfidf')">TF-IDF</button>
+            <button class="tab" onclick="showTab(3, 'word2vec')">Word2Vec</button>
+            <button class="tab" onclick="showTab(4, 'pos')">POS Tagging</button>
+            <button class="tab" onclick="showTab(5, 'ner')">Named Entities</button>
+            <button class="tab" onclick="showTab(6, 'articles')">Artikel</button>
+        </div>
+
+        <div class="content-card">
+            <div id="tabContent">
+                <div class="tab-content active" id="visualizations"></div>
+                <div class="tab-content" id="frequency"></div>
+                <div class="tab-content" id="tfidf"></div>
+                <div class="tab-content" id="word2vec"></div>
+                <div class="tab-content" id="pos"></div>
+                <div class="tab-content" id="ner"></div>
+                <div class="tab-content" id="articles"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let resultsData = null;
+
+        async function loadResults() {
+            try {
+                const response = await fetch('/static/results.json');
+                resultsData = await response.json();
+                displayResults();
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('results').style.display = 'block';
+            } catch (error) {
+                document.getElementById('loading').innerHTML = 
+                    '<p style="color: #c5221f; font-size: 14px;">Error memuat hasil. Silakan jalankan analisis terlebih dahulu.</p>' +
+                    '<a href="/" class="btn btn-primary" style="display:inline-block; margin-top:16px;">← Kembali ke Beranda</a>';
+            }
+        }
+
+        function displayResults() {
+            const metadata = resultsData.metadata;
+            document.getElementById('metadata').innerHTML = `
+                <div class="metadata-item"><strong>Kata Kunci:</strong> ${metadata.keyword}</div>
+                <div class="metadata-item"><strong>Artikel:</strong> ${metadata.total_articles}</div>
+                ${metadata.tahun_mulai ? `<div class="metadata-item"><strong>Tahun:</strong> ${metadata.tahun_mulai}-${metadata.tahun_akhir}</div>` : ''}
+                <div class="metadata-item"><strong>Tanggal:</strong> ${metadata.timestamp}</div>
+            `;
+
+            const stats = resultsData.statistics;
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${stats.total_vocabulary}</div>
+                    <div class="stat-label">Total Kosakata</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.tfidf_features}</div>
+                    <div class="stat-label">Fitur TF-IDF</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.word2vec_vocab}</div>
+                    <div class="stat-label">Kosakata Word2Vec</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.total_entities}</div>
+                    <div class="stat-label">Named Entities</div>
+                </div>
+            `;
+
+            const viz = resultsData.visualizations;
+            document.getElementById('visualizations').innerHTML = `
+                <div class="visualization">
+                    <h3>Distribusi Frekuensi Kata</h3>
+                    <img src="data:image/png;base64,${viz.word_freq}" alt="Frekuensi Kata">
+                </div>
+                <div class="visualization">
+                    <h3>Skor TF-IDF</h3>
+                    <img src="data:image/png;base64,${viz.tfidf}" alt="TF-IDF">
+                </div>
+                <div class="visualization">
+                    <h3>Distribusi POS Tag</h3>
+                    <img src="data:image/png;base64,${viz.pos}" alt="Distribusi POS">
+                </div>
+                <div class="visualization">
+                    <h3>Word Cloud</h3>
+                    <img src="data:image/png;base64,${viz.wordcloud}" alt="Word Cloud">
+                </div>
+            `;
+
+            const freqWords = resultsData.frequency.top_words;
+            document.getElementById('frequency').innerHTML = `
+                <h2 class="section-title">Analisis Berbasis Frekuensi</h2>
+                <table>
+                    <thead>
+                        <tr><th>Peringkat</th><th>Kata</th><th>Frekuensi</th></tr>
+                    </thead>
+                    <tbody>
+                        ${freqWords.map((item, i) => `
+                            <tr><td>${i + 1}</td><td><strong>${item[0]}</strong></td><td>${item[1]}</td></tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            const tfidfWords = resultsData.tfidf.top_words;
+            document.getElementById('tfidf').innerHTML = `
+                <h2 class="section-title">Analisis TF-IDF</h2>
+                <table>
+                    <thead>
+                        <tr><th>Peringkat</th><th>Kata</th><th>Skor TF-IDF</th></tr>
+                    </thead>
+                    <tbody>
+                        ${tfidfWords.map((item, i) => `
+                            <tr><td>${i + 1}</td><td><strong>${item[0]}</strong></td><td>${item[1].toFixed(4)}</td></tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            const w2v = resultsData.word2vec.similar_words;
+            document.getElementById('word2vec').innerHTML = `
+                <h2 class="section-title">Word2Vec - Kemiripan Semantik</h2>
+                ${Object.entries(w2v).map(([word, similar]) => `
+                    <div class="similar-words-section">
+                        <h4>Kata yang mirip dengan "${word}":</h4>
+                        <div class="tag-container">
+                            ${similar.map(w => `<span class="tag">${w}</span>`).join('')}
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+
+            const posData = resultsData.pos.distribution;
+            document.getElementById('pos').innerHTML = `
+                <h2 class="section-title">Distribusi Part-of-Speech Tagging</h2>
+                <table>
+                    <thead>
+                        <tr><th>POS Tag</th><th>Jumlah</th></tr>
+                    </thead>
+                    <tbody>
+                        ${Object.entries(posData).map(([tag, count]) => `
+                            <tr><td><strong>${tag}</strong></td><td>${count}</td></tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            const nerData = resultsData.ner;
+            document.getElementById('ner').innerHTML = `
+                <h2 class="section-title">Named Entity Recognition</h2>
+                <h3 style="font-size: 16px; margin-bottom: 12px;">Distribusi Entitas</h3>
+                <table>
+                    <thead>
+                        <tr><th>Jenis Entitas</th><th>Jumlah</th></tr>
+                    </thead>
+                    <tbody>
+                        ${Object.entries(nerData.distribution).map(([type, count]) => `
+                            <tr><td><strong>${type}</strong></td><td>${count}</td></tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                <h3 style="font-size: 16px; margin: 24px 0 12px;">Entitas yang Ditemukan</h3>
+                <div class="tag-container">
+                    ${nerData.entities.map(([entity, type]) => 
+                        `<span class="tag">[${type}] ${entity}</span>`
+                    ).join('')}
+                </div>
+            `;
+
+            const articles = resultsData.articles;
+            document.getElementById('articles').innerHTML = `
+                <h2 class="section-title">Sampel Artikel (${articles.length} dari ${resultsData.metadata.total_articles})</h2>
+                ${articles.map((article, i) => `
+                    <div class="article-card">
+                        <h3>${i + 1}. ${article.judul}</h3>
+                        <p>${article.abstrak}</p>
+                        <details>
+                            <summary>Lihat hasil preprocessing</summary>
+                            <div class="preprocessed-text">${article.cleaned}</div>
+                        </details>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        function showTab(index, tabName) {
+            document.querySelectorAll('.tab').forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        loadResults();
+    </script>
+</body>
+</html>
